@@ -23,12 +23,10 @@ export const buildQuery = (view: OpportunityView, f: OpportunityFilters, sort: S
   if (view === "all") {
     set("minScore", f.minScore);
     q.includeSuspect = f.showSuspect;
-  }
-  if (view === "new") {
-    set("costs", f.costs);
-    set("minMargin", f.minMargin);
     set("days", f.days);
     if (f.crossedBelowFair) q.crossedBelowFair = true;
+    set("costs", f.costs);
+    set("minMargin", f.minMargin);
   }
   if (view === "negotiation") {
     set("minDays", f.minDays);

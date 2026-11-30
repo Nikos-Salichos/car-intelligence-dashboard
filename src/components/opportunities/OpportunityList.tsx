@@ -7,27 +7,28 @@ import { Pagination } from "../ui/Pagination";
 import { COLUMNS } from "./columns";
 import { OpportunityFilterForm } from "./OpportunityFilterForm";
 import { buildQuery } from "./query";
-import { DEFAULT_FILTERS, OpportunityDto, OpportunityView, Sort } from "../../types/opportunities";
+import { DEFAULT_FILTERS, OpportunityDto, OpportunityFilters, OpportunityView, Sort } from "../../types/opportunities";
 
 const CAPTION: Record<OpportunityView, string> = {
   all: "Όλες οι αγγελίες",
-  new: "Νέες ευκαιρίες",
   negotiation: "Αγγελίες με περιθώριο διαπραγμάτευσης",
   flip: "Από ιδιώτη σε έμπορο",
 };
 
 /** One view of the hub, with its own filters, sorting and paging. The page re-mounts it (key) when the view changes. */
-export const OpportunityList: React.FC<{ view: OpportunityView }> = ({ view }) => {
-  const [draft, setDraft] = useState(DEFAULT_FILTERS);
-  const [applied, setApplied] = useState(DEFAULT_FILTERS);
+export const OpportunityList: React.FC<{ view: OpportunityView; initial?: Partial<OpportunityFilters> }> = ({ view, initial }) => {
+  const [draft, setDraft] = useState<OpportunityFilters>({ ...DEFAULT_FILTERS, ...initial });
+  const [applied, setApplied] = useState(draft);
   const [sort, setSort] = useState<Sort | null>(null);
   const [page, setPage] = useState(1);
 
   const query = buildQuery(view, applied, sort, page);
   const { data, error, loading } = useApi(() => reportsApi.opportunities(query), JSON.stringify(query), "Η φόρτωση των ευκαιριών απέτυχε. Δοκιμάστε ξανά.");
 
-  const apply = () => {
-    setApplied(draft);
+  // "Εφαρμογή" applies the draft; a quick choice passes its own filters and applies them at once.
+  const apply = (next: OpportunityFilters = draft) => {
+    setDraft(next);
+    setApplied(next);
     setPage(1);
   };
 

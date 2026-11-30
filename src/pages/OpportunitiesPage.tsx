@@ -4,18 +4,13 @@ import { Page } from "../components/layout/Page";
 import { ModelComparison } from "../components/opportunities/ModelComparison";
 import { OpportunityList } from "../components/opportunities/OpportunityList";
 import { Tabs } from "../components/ui/Tabs";
-import { OpportunityView } from "../types/opportunities";
+import { ALL_PRESETS, OpportunityView } from "../types/opportunities";
 
 const VIEWS: { id: OpportunityView; label: string; help: string }[] = [
   {
     id: "all",
     label: "Όλες",
-    help: "Όλες οι αγγελίες, με πρώτες αυτές που είναι φθηνότερες από την τιμή που περιμένει η αγορά για το ίδιο αυτοκίνητο. Οι ύποπτα φθηνές μπαίνουν τελευταίες.",
-  },
-  {
-    id: "new",
-    label: "Νέες",
-    help: "Αγγελίες που μόλις δημοσιεύτηκαν, ταξινομημένες κατά καθαρό περιθώριο μεταπώλησης με τα δικά σου έξοδα. Οι καλύτερες πουλιούνται πρώτες: η ταχύτητα μετράει.",
+    help: "Όλες οι αγγελίες με το καθαρό περιθώριο τους (συντηρητική μεταπώληση μείον τιμή μείον τα έξοδά σου), καλύτερο πρώτο. Με τις γρήγορες επιλογές βλέπεις μόνο τις φρέσκες ή όσες μόλις έπεσαν κάτω από τη δίκαιη τιμή. Οι ύποπτα φθηνές μπαίνουν τελευταίες.",
   },
   {
     id: "negotiation",
@@ -31,11 +26,13 @@ const VIEWS: { id: OpportunityView; label: string; help: string }[] = [
 
 const isView = (v: string | null): v is OpportunityView => VIEWS.some((x) => x.id === v);
 
-/** The hunting hub: four views of the same market. The view (and, for the last one, the way of reading it) lives in the URL, so a link shares it. */
+/** The hunting hub: three views of the same market. The view (and, for the last one, the way of reading it) lives in the URL, so a link shares it. */
 export const OpportunitiesPage: React.FC = () => {
   const [params, setParams] = useSearchParams();
   const raw = params.get("view");
   const view: OpportunityView = isView(raw) ? raw : "all";
+  // ?view=new is the address of the old "Νέες" tab: the same list, opened on its quick choice
+  const initial = raw === "new" ? ALL_PRESETS.fresh : undefined;
   const byModel = view === "flip" && params.get("by") === "model";
   const current = VIEWS.find((v) => v.id === view)!;
 
@@ -56,7 +53,7 @@ export const OpportunitiesPage: React.FC = () => {
         />
       )}
 
-      {byModel ? <ModelComparison /> : <OpportunityList key={view} view={view} />}
+      {byModel ? <ModelComparison /> : <OpportunityList key={view} view={view} initial={initial} />}
 
       <p className="text-[11px] text-gray-500 max-w-4xl">
         Τα ποσά είναι εκτιμήσεις από ζητούμενες τιμές αγγελιών, όχι τιμές πώλησης, και δεν περιλαμβάνουν κρυφά έξοδα ή ζημιές. Η μεταπώληση υπολογίζεται συντηρητικά (κάτω άκρο του εύρους). Έλεγξε

@@ -1,4 +1,4 @@
-export type OpportunityView = "all" | "new" | "negotiation" | "flip";
+export type OpportunityView = "all" | "negotiation" | "flip";
 export type NegotiationSignal = "none" | "low" | "medium" | "high";
 export type Confidence = "High" | "Medium" | "Low";
 
@@ -23,12 +23,12 @@ export interface OpportunityDto {
   totalDropPct: number;
   lastDropAt: string | null;
   negotiationSignal: NegotiationSignal;
-  // new + flip
+  // all + flip
   resalePrice: number | null;
   costs: number | null;
   netMargin: number | null;
   roiPct: number | null;
-  // new, "just fell below the fair price"
+  // all, "just fell below the fair price"
   crossedBelowFair: boolean;
   previousPrice: number | null;
   // negotiation
@@ -68,11 +68,11 @@ export interface OpportunityFilters {
   // all
   minScore: string;
   showSuspect: boolean;
-  // new + flip
+  // all + flip
   costs: string;
-  minMargin: string;
-  // new
-  days: string;
+  minMargin: string; // empty = the server default (all: no limit, flip: 300)
+  // all
+  days: string; // published in the last N days; empty = any age
   crossedBelowFair: boolean;
   // negotiation
   minDays: string;
@@ -97,8 +97,8 @@ export const DEFAULT_FILTERS: OpportunityFilters = {
   minScore: "",
   showSuspect: true,
   costs: "500",
-  minMargin: "300",
-  days: "2",
+  minMargin: "",
+  days: "",
   crossedBelowFair: false,
   minDays: "45",
   maxDays: "",
@@ -107,6 +107,13 @@ export const DEFAULT_FILTERS: OpportunityFilters = {
   aboveFairOnly: true,
   minSignal: "none",
   minComparables: "3",
+};
+
+// Quick choices of the list: everything, just published (what the old "Νέες" tab showed), just fell below the fair price.
+export const ALL_PRESETS: Record<"everything" | "fresh" | "crossed", Partial<OpportunityFilters>> = {
+  everything: { days: "", crossedBelowFair: false, minMargin: "", showSuspect: true },
+  fresh: { days: "2", crossedBelowFair: false, minMargin: "300", showSuspect: false },
+  crossed: { days: "7", crossedBelowFair: true, minMargin: "", showSuspect: false },
 };
 
 // The two ways to look at negotiation: sellers who waited and are still too dear, or simply everyone who has dropped the price.

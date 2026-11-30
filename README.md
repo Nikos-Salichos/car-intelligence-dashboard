@@ -8,8 +8,7 @@ Two sections in the header, plus the account menu (settings, sign out):
 
 | Route | What it shows |
 |---|---|
-| `/opportunities?view=all` | **Όλες**: every scored listing, best discount vs the market first; suspiciously cheap ones are flagged and listed last. |
-| `/opportunities?view=new` | **Νέες**: just published, ranked by net resale margin with *your* costs; filter "just fell below the fair price". |
+| `/opportunities?view=all` | **Όλες**: every scored listing with its net margin (conservative resale - price - *your* costs), best margin first; suspiciously cheap ones are flagged and listed last. Filters "Δημοσιεύτηκαν" (any age / last 1-30 days), "just fell below the fair price", min margin, costs. Quick choices apply at once: *Όλες*, *Φρέσκες (2 ημέρες)* (what the old "Νέες" tab showed), *Έπεσαν κάτω από τη δίκαιη*. |
 | `/opportunities?view=negotiation` | **Διαπραγμάτευση**: sellers who already dropped the price (signal none/low/medium/high), with opening offer, target and savings. Two presets: *ripe* (long listed, still dear) and *all with a price drop*. |
 | `/opportunities?view=flip` | **Ιδιώτης → Έμπορος**: private sellers asking less than dealers for similar cars. `&by=model` reads it per model (median to median). |
 | `/brief/:listingId` | **Φάκελος** of one listing: fair price and range, price history chart, what to offer, risk flags, how reliable the estimate is, comparables. Opened from any row. |
@@ -17,7 +16,7 @@ Two sections in the header, plus the account menu (settings, sign out):
 | `/settings` | Password and two-factor authentication (MFA). |
 | `/terms`, `/privacy` | Public legal pages. |
 
-Old addresses (`/vfmdashboard`, `/negotiation`, `/competition`, `/fair-market-price`) redirect to the new ones.
+Old addresses (`?view=new` opens "Όλες" on *Φρέσκες*, `/vfmdashboard`, `/negotiation`, `/competition`, `/fair-market-price`) redirect to the new ones.
 Brand, model, fuel and area (ΤΚ) are dropdowns where **several can be ticked at once**; their choices (with counts) come from the data (`GET /Reports/opportunities/filters`), so only choices that have cars appear. Models are listed under their brand, and ticking brands narrows the model list. An area reads "15 · Αττική (Pallini, Gerakas) · 4.024": prefecture and towns are taken from the listings' addresses (Latin letters), the prefecture is translated by `PREFECTURE` in `utils/labels.ts` (an unknown one is shown as written). The "Φάκελος" button opens in a new tab, so the list and its filters stay where they were.
 All lists are filtered, sorted and paged **by the server**; filters apply with the button, not on every keystroke.
 The estimates come from *asking* prices: differences below ~10% are market noise (tooltips and notes say so).

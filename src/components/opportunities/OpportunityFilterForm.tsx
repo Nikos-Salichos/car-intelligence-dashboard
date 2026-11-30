@@ -5,14 +5,14 @@ import { MultiSelect } from "../ui/MultiSelect";
 import { Button } from "../ui/Button";
 import { Checkbox, Field, Select, TextInput } from "../ui/Field";
 import { Panel } from "../ui/Panel";
-import { NEGOTIATION_PRESETS, NegotiationSignal, OpportunityFilters, OpportunityView } from "../../types/opportunities";
+import { ALL_PRESETS, NEGOTIATION_PRESETS, NegotiationSignal, OpportunityFilters, OpportunityView } from "../../types/opportunities";
 import { fuelLabel, SIGNAL_LABEL, areaLabel } from "../../utils/labels";
 
 interface Props {
   view: OpportunityView;
   value: OpportunityFilters;
   onChange: (next: OpportunityFilters) => void;
-  onApply: () => void;
+  onApply: (next?: OpportunityFilters) => void;
 }
 
 /** The filters of one view. Edits are held until "Εφαρμογή": every change would otherwise trigger a request. */
@@ -30,6 +30,14 @@ export const OpportunityFilterForm: React.FC<Props> = ({ view, value, onChange, 
   const models = (choices?.models ?? []).filter((m) => brands.length === 0 || brands.includes(m.brand));
   const year = new Date().getFullYear();
 
+  const preset = (p: Partial<OpportunityFilters>) => onApply({ ...value, ...p });
+  const isPreset = (p: Partial<OpportunityFilters>) => (Object.keys(p) as (keyof OpportunityFilters)[]).every((k) => value[k] === p[k]);
+  const chip = (label: string, p: Partial<OpportunityFilters>) => (
+    <Button variant={isPreset(p) ? "primary" : "secondary"} size="sm" onClick={() => preset(p)} aria-pressed={isPreset(p)}>
+      {label}
+    </Button>
+  );
+
   return (
     <Panel>
       <form
@@ -39,6 +47,14 @@ export const OpportunityFilterForm: React.FC<Props> = ({ view, value, onChange, 
           onApply();
         }}
       >
+        {view === "all" && (
+          <div className="col-span-2 md:col-span-4 flex flex-wrap items-center gap-2">
+            <span className="text-xs text-gray-400">Γρήγορη επιλογή:</span>
+            {chip("Όλες", ALL_PRESETS.everything)}
+            {chip("🆕 Φρέσκες (2 ημέρες)", ALL_PRESETS.fresh)}
+            {chip("📉 Έπεσαν κάτω από τη δίκαιη", ALL_PRESETS.crossed)}
+          </div>
+        )}
         <MultiSelect
           label="Μάρκα"
           placeholder="Όλες"
@@ -95,38 +111,38 @@ export const OpportunityFilterForm: React.FC<Props> = ({ view, value, onChange, 
 
         {view === "all" && (
           <>
-            <Field label="Ελάχιστη έκπτωση vs αγορά (%)">{text("minScore", { type: "number", placeholder: "π.χ. 10" })}</Field>
-            <Checkbox className="col-span-2" label="Να εμφανίζονται και οι ύποπτα φθηνές" hint="Συχνά λάθος τιμή ή κρυφή ζημιά. Μπαίνουν πάντα τελευταίες." checked={value.showSuspect} onChange={(c) => set("showSuspect", c)} />
-          </>
-        )}
-
-        {(view === "new" || view === "flip") && (
-          <>
-            <Field label="Έξοδα ανά αυτοκίνητο (€)" hint="service, μεταβίβαση, ΚΤΕΟ…">
-              {text("costs", { type: "number", min: 0, max: 10000 })}
-            </Field>
-            <Field label="Ελάχιστο καθαρό περιθώριο (€)">{text("minMargin", { type: "number" })}</Field>
-          </>
-        )}
-
-        {view === "new" && (
-          <>
-            <Field label="Δημοσιεύτηκαν τις τελευταίες">
+            <Field label="Δημοσιεύτηκαν">
               <Select value={value.days} onChange={(e) => set("days", e.target.value)}>
-                {[1, 2, 3, 7, 14].map((d) => (
+                <option value="">Οποτεδήποτε</option>
+                {[1, 2, 3, 7, 14, 30].map((d) => (
                   <option key={d} value={d}>
-                    {d === 1 ? "1 ημέρα" : `${d} ημέρες`}
+                    {d === 1 ? "Την τελευταία ημέρα" : `Τις τελευταίες ${d} ημέρες`}
                   </option>
                 ))}
               </Select>
             </Field>
+            <Field label="Ελάχιστη έκπτωση vs αγορά (%)">{text("minScore", { type: "number", placeholder: "π.χ. 10" })}</Field>
+            <Field label="Έξοδα ανά αυτοκίνητο (€)" hint="service, μεταβίβαση, ΚΤΕΟ…">
+              {text("costs", { type: "number", min: 0, max: 10000 })}
+            </Field>
+            <Field label="Ελάχιστο καθαρό περιθώριο (€)">{text("minMargin", { type: "number", placeholder: "χωρίς όριο" })}</Field>
             <Checkbox
               className="col-span-2"
-              label="Μόλις έπεσαν κάτω από τη δίκαιη τιμή"
-              hint="Αγγελίες οποιασδήποτε ηλικίας που με μείωση τιμής (στις ημέρες που επιλέγεις) πέρασαν από πάνω προς τα κάτω."
+              label="Μόνο όσες μόλις έπεσαν κάτω από τη δίκαιη τιμή"
+              hint="Αγγελίες οποιασδήποτε ηλικίας που με μείωση τιμής πέρασαν από πάνω προς τα κάτω, μέσα στις ημέρες που επιλέγεις (αλλιώς τις τελευταίες 2)."
               checked={value.crossedBelowFair}
               onChange={(c) => set("crossedBelowFair", c)}
             />
+            <Checkbox className="col-span-2" label="Να εμφανίζονται και οι ύποπτα φθηνές" hint="Συχνά λάθος τιμή ή κρυφή ζημιά. Μπαίνουν πάντα τελευταίες." checked={value.showSuspect} onChange={(c) => set("showSuspect", c)} />
+          </>
+        )}
+
+        {view === "flip" && (
+          <>
+            <Field label="Έξοδα ανά αυτοκίνητο (€)" hint="service, μεταβίβαση, ΚΤΕΟ…">
+              {text("costs", { type: "number", min: 0, max: 10000 })}
+            </Field>
+            <Field label="Ελάχιστο καθαρό περιθώριο (€)">{text("minMargin", { type: "number", placeholder: "300" })}</Field>
           </>
         )}
 
@@ -134,10 +150,10 @@ export const OpportunityFilterForm: React.FC<Props> = ({ view, value, onChange, 
           <>
             <div className="col-span-2 md:col-span-4 flex flex-wrap items-center gap-2">
               <span className="text-xs text-gray-400">Γρήγορη επιλογή:</span>
-              <Button variant="secondary" size="sm" onClick={() => onChange({ ...value, ...NEGOTIATION_PRESETS.ripe })}>
+              <Button variant="secondary" size="sm" onClick={() => preset(NEGOTIATION_PRESETS.ripe)}>
                 Ώριμες (πολλές μέρες, ακριβές)
               </Button>
-              <Button variant="secondary" size="sm" onClick={() => onChange({ ...value, ...NEGOTIATION_PRESETS.dropped })}>
+              <Button variant="secondary" size="sm" onClick={() => preset(NEGOTIATION_PRESETS.dropped)}>
                 Όλες με μείωση τιμής
               </Button>
             </div>
