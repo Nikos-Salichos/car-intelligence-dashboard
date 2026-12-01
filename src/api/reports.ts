@@ -18,11 +18,34 @@ export interface FilterChoices {
   regions: Region[];
 }
 
+export type Level = "low" | "medium" | "high";
+export interface PhotoFinding {
+  photo: number | null; // 1-based index into `photos`
+  area: string;
+  issue: string;
+  severity: Level;
+  confidence: Level;
+  ask: string;
+}
+/** What Gemini saw in a listing's photos. `photos` are URL patterns with "{size}": n, m or b (576x768). */
+export interface PhotoReportDto {
+  summary: string;
+  findings: PhotoFinding[];
+  notVisible: string[];
+  analyzedAt: string;
+  model: string;
+  photoCount: number;
+  photos: string[];
+}
+
 export type Query = Record<string, string | number | boolean>;
 
 export const reportsApi = {
   opportunities: async (params: Query): Promise<OpportunityPageDto> => (await apiClient.get("/Reports/opportunities", { params })).data,
   filters: async (): Promise<FilterChoices> => (await apiClient.get("/Reports/opportunities/filters")).data,
+  // the first call analyses the photos, which can take up to a minute
+  listingPhotos: async (listingId: string): Promise<PhotoReportDto> =>
+    (await apiClient.get("/Reports/listing-photos", { params: { listingId }, timeout: 120_000 })).data,
   listingBrief: async (listingId: string): Promise<NegotiationBriefDto> => (await apiClient.get("/Reports/listing-brief", { params: { listingId } })).data,
   cars: async (): Promise<CarDto[]> => (await apiClient.get("/Reports/cars")).data,
   fairMarketPrice: async (carId: string, userMileage: number, options: FairMarketPriceOptions = {}): Promise<FairMarketPriceDto> =>

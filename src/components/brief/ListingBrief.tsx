@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { LinkButton } from "../ui/Button";
 import { Notice } from "../ui/Feedback";
 import { Panel, StatTile } from "../ui/Panel";
+import { PhotoReport } from "./PhotoReport";
 import { PriceHistoryChart } from "./PriceHistoryChart";
 import { ReliabilityBox } from "./ReliabilityBox";
 import { daysSourceText, flagText, reasonText, unknownFlagText, verdictText } from "./briefTexts";
@@ -57,6 +58,8 @@ export const ListingBrief: React.FC<{ brief: NegotiationBriefDto }> = ({ brief: 
           αγγελίες). Διαφορές κάτω από ~10% είναι θόρυβος.
         </p>
       </Panel>
+
+      <PhotoReport listingId={b.listingId} />
 
       <Panel title="Ιστορικό τιμής">
         <p className="text-[11px] text-gray-500 mb-2">Οι ημερομηνίες είναι όταν καταγράψαμε εμείς την τιμή, όχι όταν την άλλαξε ο πωλητής.</p>
