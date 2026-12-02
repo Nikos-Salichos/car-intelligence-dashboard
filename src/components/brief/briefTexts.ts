@@ -40,3 +40,12 @@ export const verdictText: Record<string, { label: string; color: string }> = {
 
 export const daysSourceText = (source: string) => (source === "Published" ? "από τη δημοσίευση στο car.gr" : "από τότε που την είδαμε πρώτη φορά");
 
+
+/** How long this listing has been up compared with similar ones that already left (null = too few to say). "Left" is not "sold". */
+export const paceText = (daysListed: number, medianDays: number | null, count: number): string | null => {
+  if (medianDays == null) return null;
+  const basis = `Βάση: ${count} όμοιες αγγελίες (ίδιο μοντέλο και καύσιμο, έτος ±1) που βγήκαν από το car.gr, χωρίς να ξέρουμε αν πουλήθηκαν.`;
+  if (daysListed >= medianDays * 1.5) return `Μένει πιο πολύ από τις όμοιες: αυτές έφευγαν σε ~${medianDays} μέρες, αυτή είναι ${daysListed}. Η τιμή μάλλον δεν πείθει. ${basis}`;
+  if (daysListed <= medianDays * 0.5) return `Είναι ακόμα νωρίς: οι όμοιες έφευγαν σε ~${medianDays} μέρες και αυτή είναι ${daysListed}. Αν σου αρέσει, μην το αφήσεις πολύ. ${basis}`;
+  return `Στον συνηθισμένο χρόνο: οι όμοιες έφευγαν σε ~${medianDays} μέρες. ${basis}`;
+};

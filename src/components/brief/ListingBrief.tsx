@@ -6,7 +6,7 @@ import { Panel, StatTile } from "../ui/Panel";
 import { PhotoReport } from "./PhotoReport";
 import { PriceHistoryChart } from "./PriceHistoryChart";
 import { ReliabilityBox } from "./ReliabilityBox";
-import { daysSourceText, flagText, reasonText, unknownFlagText, verdictText } from "./briefTexts";
+import { daysSourceText, flagText, paceText, reasonText, unknownFlagText, verdictText } from "./briefTexts";
 import { NegotiationBriefDto } from "../../types";
 import { days, eur, km, pct } from "../../utils/format";
 import { confidenceLabel, fuelLabel, sellerLabel } from "../../utils/labels";
@@ -14,6 +14,7 @@ import { confidenceLabel, fuelLabel, sellerLabel } from "../../utils/labels";
 /** Everything a buyer needs to negotiate one listing, top to bottom: warnings, numbers, what to offer, how sure we are, history, comparables. */
 export const ListingBrief: React.FC<{ brief: NegotiationBriefDto }> = ({ brief: b }) => {
   const verdict = verdictText[b.advice.verdict];
+  const pace = paceText(b.daysListed, b.similarGoneMedianDays, b.similarGoneCount);
   const gapPct = Math.round(((b.price - b.fairPrice) / b.fairPrice) * 100);
 
   return (
@@ -38,6 +39,7 @@ export const ListingBrief: React.FC<{ brief: NegotiationBriefDto }> = ({ brief: 
         <StatTile label="Στην αγορά" value={days(b.daysListed)} hint={daysSourceText(b.daysSource)} />
         <StatTile label="Μειώσεις τιμής" value={b.priceDropCount} hint={b.totalDropPct > 0 ? `Συνολικά −${pct(b.totalDropPct)}` : undefined} />
       </div>
+      {pace && <p className="text-xs text-gray-400 -mt-1">{pace}</p>}
 
       <ReliabilityBox brief={b} />
 

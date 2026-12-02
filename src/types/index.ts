@@ -82,6 +82,8 @@ export interface NegotiationBriefDto {
   regionPriceVsModelPct: number | null;
   daysListed: number;
   daysSource: "Published" | "FirstSeen";
+  similarGoneMedianDays: number | null;
+  similarGoneCount: number;
   priceDropCount: number;
   totalDropPct: number;
   priceNegotiable: boolean | null;
