@@ -16,7 +16,7 @@ export const ListingBriefPage: React.FC = () => {
       {loading && <Loading text="Φόρτωση φακέλου διαπραγμάτευσης..." />}
       {error && (
         <Notice tone="danger">
-          {error} <Link to="/opportunities" className="underline">Πίσω στις ευκαιρίες</Link>
+          {error} <Link to="/opportunities" className="underline">Πίσω στις αγγελίες</Link>
         </Notice>
       )}
       {data && !loading && <ListingBrief brief={data} />}

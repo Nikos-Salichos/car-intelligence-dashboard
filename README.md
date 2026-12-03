@@ -8,15 +8,13 @@ Two sections in the header, plus the account menu (settings, sign out):
 
 | Route | What it shows |
 |---|---|
-| `/opportunities?view=all` | **Όλες**: every scored listing with its net margin (conservative resale - price - *your* costs), best margin first; suspiciously cheap ones are flagged and listed last. Filters "Δημοσιεύτηκαν" (any age / last 1-30 days), "just fell below the fair price", min margin, costs. Quick choices apply at once: *Όλες*, *Φρέσκες (2 ημέρες)* (what the old "Νέες" tab showed), *Έπεσαν κάτω από τη δίκαιη*. |
-| `/opportunities?view=negotiation` | **Διαπραγμάτευση**: sellers who already dropped the price (signal none/low/medium/high), with opening offer, target and savings. Two presets: *ripe* (long listed, still dear) and *all with a price drop*. |
-| `/opportunities?view=flip` | **Ιδιώτης → Έμπορος**: private sellers asking less than dealers for similar cars. `&by=model` reads it per model (median to median). |
+| `/opportunities` | **Αγγελίες**: one list of every scored listing with fair price, discount, net margin (conservative resale - price - *your* costs; best first, suspiciously cheap ones flagged and last), price drops, km and age; every column header sorts. Quick choices apply at once: *Όλες*, *Φρέσκες (2 ημέρες)*, *Έπεσαν κάτω από τη δίκαιη*, *Με μείωση τιμής*, *Ιδιώτες κάτω από εμπόρους* (private sellers asking less than dealers for similar cars; adds the dealer resale and ROI columns). Rare filters are under *Περισσότερα φίλτρα*. The offer to make lives only in the brief. |
 | `/brief/:listingId` | **Φάκελος** of one listing: fair price and range, price history chart, what to offer, how fast similar listings left (a line under the numbers: this listing's age vs the median of similar ones that disappeared, shown only when ≥10 are known; "left" is not "sold"), risk flags, how reliable the estimate is, **what the photos show** (AI findings with a thumbnail of the photo, severity, what to ask; the first visit analyses them, up to a minute), comparables. Opened from any row. |
 | `/valuation` | **Αποτίμηση**: what a car is worth (model + year, mileage, optional fuel and engine size). |
 | `/settings` | Password and two-factor authentication (MFA). |
 | `/terms`, `/privacy` | Public legal pages. |
 
-Old addresses (`?view=new` opens "Όλες" on *Φρέσκες*, `/vfmdashboard`, `/negotiation`, `/competition`, `/fair-market-price`) redirect to the new ones.
+Old addresses (`?view=new`, `?view=negotiation`, `?view=flip` open the list on *Φρέσκες*, *Με μείωση τιμής*, *Ιδιώτες κάτω από εμπόρους*; `/vfmdashboard`, `/negotiation`, `/competition`, `/fair-market-price` redirect).
 Brand, model, fuel and area (ΤΚ) are dropdowns where **several can be ticked at once**; their choices (with counts) come from the data (`GET /Reports/opportunities/filters`), so only choices that have cars appear. Models are listed under their brand, and ticking brands narrows the model list. An area reads "15 · Αττική (Pallini, Gerakas) · 4.024": prefecture and towns are taken from the listings' addresses (Latin letters), the prefecture is translated by `PREFECTURE` in `utils/labels.ts` (an unknown one is shown as written). The "Φάκελος" button opens in a new tab, so the list and its filters stay where they were.
 All lists are filtered, sorted and paged **by the server**; filters apply with the button, not on every keystroke.
 The estimates come from *asking* prices: differences below ~10% are market noise (tooltips and notes say so).
@@ -27,13 +25,13 @@ The estimates come from *asking* prices: differences below ~10% are market noise
 src/
   api/          one axios client (client.ts: token + single-flight refresh), auth.ts, reports.ts, session.ts
   hooks/        useApi: load on key change, ignore late answers, Greek error text
-  utils/        format.ts (money, %, km, dates), labels.ts (fuel, seller, confidence, signal)
+  utils/        format.ts (money, %, km, dates), labels.ts (fuel, seller, confidence)
   types/        what the API sends
   components/
     ui/         the design system: Button/LinkButton, Panel/StatTile, Field/TextInput/Select/MultiSelect/Checkbox,
                 Notice/Badge/Loading/Empty, Tabs, Pagination, DataTable (table on desktop, cards on phones)
     layout/     Header (nav + account menu), Footer, Page (one width/padding for every screen)
-    opportunities/  filter form, query builder, columns, cells, list (state per view), per-model table
+    opportunities/  filter form, query builder, columns, cells, list
     brief/ valuation/  parts of those screens
   pages/        one file per route (lazy loaded)
 ```

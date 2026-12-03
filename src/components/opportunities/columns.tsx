@@ -1,6 +1,6 @@
 import { Column } from "../ui/DataTable";
 import { OpportunityDto, OpportunityView } from "../../types/opportunities";
-import { Actions, CarCell, DiscountBadge, Money, SignalBadge } from "./cells";
+import { Actions, CarCell, DiscountBadge, Money } from "./cells";
 import { days, eur, km, pct, shortDate } from "../../utils/format";
 
 type Col = Column<OpportunityDto>;
@@ -43,24 +43,22 @@ const resale = (label: string): Col => ({
   ),
 });
 
-const signal: Col = { key: "signal", header: "Σήμα διαπραγμάτευσης", sortable: true, render: (o) => <SignalBadge o={o} /> };
 const drops: Col = {
   key: "drops",
   header: "Μειώσεις τιμής",
   sortable: true,
-  render: (o) => (
-    <>
-      {o.priceDropCount} {o.totalDropPct > 0 && <span className="text-[11px] text-gray-500">(−{pct(o.totalDropPct)})</span>}
-      {o.lastDropAt && <div className="text-[11px] text-gray-500">τελευταία: {shortDate(o.lastDropAt)}</div>}
-    </>
-  ),
+  render: (o) =>
+    o.priceDropCount === 0 ? (
+      <span className="text-gray-500">—</span>
+    ) : (
+      <>
+        {o.priceDropCount} {o.totalDropPct > 0 && <span className="text-[11px] text-gray-500">(−{pct(o.totalDropPct)})</span>}
+        {o.lastDropAt && <div className="text-[11px] text-gray-500">τελευταία: {shortDate(o.lastDropAt)}</div>}
+      </>
+    ),
 };
-const opening: Col = { key: "opening", header: "Πρώτη προσφορά", render: (o) => <Money value={o.openingOffer} /> };
-const target: Col = { key: "target", header: "Στόχος", render: (o) => <Money value={o.targetPrice} /> };
-const savings: Col = { key: "savings", header: "Εξοικονόμηση", sortable: true, render: (o) => <Money value={o.estimatedSavings} good /> };
 
 export const COLUMNS: Record<OpportunityView, Col[]> = {
-  all: [car, price, fair, discount, margin, mileage, age, actions],
-  negotiation: [car, price, fair, signal, drops, age, opening, target, savings, actions],
-  flip: [car, price, resale("Μεταπώληση (έμποροι)"), margin, roi, age, actions],
+  all: [car, price, fair, discount, margin, drops, mileage, age, actions],
+  flip: [car, price, resale("Μεταπώληση (έμποροι)"), margin, roi, drops, mileage, age, actions],
 };

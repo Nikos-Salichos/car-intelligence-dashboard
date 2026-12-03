@@ -1,5 +1,5 @@
 import { apiClient } from "./client";
-import { CarDto, CompetitionAnalysisDto, FairMarketPriceDto, FairMarketPriceOptions, NegotiationBriefDto } from "../types";
+import { CarDto, FairMarketPriceDto, FairMarketPriceOptions, NegotiationBriefDto } from "../types";
 import { OpportunityPageDto } from "../types/opportunities";
 
 export interface Choice {
@@ -50,5 +50,4 @@ export const reportsApi = {
   cars: async (): Promise<CarDto[]> => (await apiClient.get("/Reports/cars")).data,
   fairMarketPrice: async (carId: string, userMileage: number, options: FairMarketPriceOptions = {}): Promise<FairMarketPriceDto> =>
     (await apiClient.get("/Reports/fair-market-price", { params: { carId, userMileage, ...options } })).data,
-  competitionAnalysis: async (minPerSide = 3): Promise<CompetitionAnalysisDto[]> => (await apiClient.get("/Reports/competition-analysis", { params: { minPerSide } })).data,
 };

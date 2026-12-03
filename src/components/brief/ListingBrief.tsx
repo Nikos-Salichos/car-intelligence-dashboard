@@ -20,7 +20,7 @@ export const ListingBrief: React.FC<{ brief: NegotiationBriefDto }> = ({ brief: 
   return (
     <>
       <div>
-        <Link to="/opportunities" className="text-xs text-blue-400 hover:text-blue-300">← Πίσω στις ευκαιρίες</Link>
+        <Link to="/opportunities" className="text-xs text-blue-400 hover:text-blue-300">← Πίσω στις αγγελίες</Link>
         <h1 className="text-xl font-bold text-white mt-1">
           {b.brand} {b.model}
         </h1>

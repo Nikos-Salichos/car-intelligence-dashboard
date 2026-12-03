@@ -3,7 +3,7 @@ import { LinkButton } from "../ui/Button";
 import { Badge } from "../ui/Feedback";
 import { OpportunityDto } from "../../types/opportunities";
 import { eur, km, pct } from "../../utils/format";
-import { confidenceLabel, fuelLabel, SIGNAL_LABEL, sellerLabel } from "../../utils/labels";
+import { confidenceLabel, fuelLabel, sellerLabel } from "../../utils/labels";
 
 /** Euro amount: red when negative, optionally green when it is the number the user is hunting for. */
 export const Money: React.FC<{ value: number | null; good?: boolean }> = ({ value, good }) => (
@@ -36,12 +36,6 @@ export const DiscountBadge: React.FC<{ o: OpportunityDto }> = ({ o }) => {
     </Badge>
   );
 };
-
-export const SignalBadge: React.FC<{ o: OpportunityDto }> = ({ o }) => (
-  <Badge tone={o.negotiationSignal === "high" ? "success" : o.negotiationSignal === "medium" ? "info" : "neutral"} title="Πόσο έχει ήδη υποχωρήσει ο πωλητής στην τιμή">
-    {SIGNAL_LABEL[o.negotiationSignal]}
-  </Badge>
-);
 
 export const Actions: React.FC<{ o: OpportunityDto }> = ({ o }) => (
   <div className="flex gap-2">

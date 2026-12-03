@@ -98,15 +98,3 @@ export interface FairMarketPriceOptions {
   engineCc?: number;
 }
 
-export interface CompetitionAnalysisDto {
-  brand: string;
-  model: string;
-  privateListingsCount: number;
-  privateMedianPrice: number;
-  privateMedianMileage: number;
-  dealerListingsCount: number;
-  dealerMedianPrice: number;
-  dealerMedianMileage: number;
-  medianMargin: number;
-  marginPct: number;
-}

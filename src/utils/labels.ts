@@ -19,8 +19,6 @@ export const sellerLabel = (seller?: string | null): string => (seller === "Deal
 export const CONFIDENCE_LABEL: Record<string, string> = { High: "Υψηλή", Medium: "Μέτρια", Low: "Χαμηλή" };
 export const confidenceLabel = (c?: string | null): string => (c ? (CONFIDENCE_LABEL[c] ?? c) : "—");
 
-export const SIGNAL_LABEL: Record<string, string> = { none: "Κανένα", low: "Χαμηλό", medium: "Μεσαίο", high: "Υψηλό" };
-
 /** Greek names of the prefectures as the addresses write them in Latin letters; an unknown one is shown as written. */
 const PREFECTURE: Record<string, string> = {
   ATTIKIS: "Αττική", ATHINA: "Αθήνα", THESSALONIKI: "Θεσσαλονίκη", ACHAIA: "Αχαΐα", PATRA: "Πάτρα", PATRAS: "Πάτρα", AITOLOAKARNANIA: "Αιτωλοακαρνανία", ARCADIA: "Αρκαδία",

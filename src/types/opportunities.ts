@@ -1,8 +1,7 @@
-export type OpportunityView = "all" | "negotiation" | "flip";
-export type NegotiationSignal = "none" | "low" | "medium" | "high";
+export type OpportunityView = "all" | "flip"; // "flip" = private sellers asking less than dealers
 export type Confidence = "High" | "Medium" | "Low";
 
-// One row for all views; the optional fields are filled only by the views that need them.
+// One row for both views; the optional fields are filled only when they apply.
 export interface OpportunityDto {
   listingId: string;
   brand: string;
@@ -22,7 +21,6 @@ export interface OpportunityDto {
   priceDropCount: number;
   totalDropPct: number;
   lastDropAt: string | null;
-  negotiationSignal: NegotiationSignal;
   // all + flip
   resalePrice: number | null;
   costs: number | null;
@@ -31,10 +29,6 @@ export interface OpportunityDto {
   // all, "just fell below the fair price"
   crossedBelowFair: boolean;
   previousPrice: number | null;
-  // negotiation
-  openingOffer: number | null;
-  targetPrice: number | null;
-  estimatedSavings: number | null;
   // flip
   referenceCount: number | null;
   referenceMedian: number | null;
@@ -56,7 +50,6 @@ export interface Sort {
 
 // What the filter form edits. Strings, because that is what inputs hold; empty = not set.
 export interface OpportunityFilters {
-  // shared
   brand: string;
   model: string; // model names without the year, several separated by commas
   maxPrice: string;
@@ -65,24 +58,18 @@ export interface OpportunityFilters {
   fuel: string;
   region: string; // first two digits of the postcode
   seller: string; // "", "Dealer", "Private"
-  // all
-  minScore: string;
-  showSuspect: boolean;
-  // all + flip
+  minDrops: string; // least price drops; empty = no limit
   costs: string;
-  minMargin: string; // empty = the server default (all: no limit, flip: 300)
-  // all
+  minMargin: string; // empty = the server default (no limit; private-under-dealers: 300)
+  showSuspect: boolean;
+  // not used when comparing private sellers with dealers
+  minScore: string;
   days: string; // published in the last N days; empty = any age
   crossedBelowFair: boolean;
-  // negotiation
-  minDays: string;
-  maxDays: string; // empty = the server default of the view (negotiation 365, flip 90)
-  minDrops: string;
-  maxOverpricingPct: string;
-  aboveFairOnly: boolean;
-  minSignal: NegotiationSignal;
-  // flip
+  // private sellers under dealers
+  dealers: boolean;
   minComparables: string;
+  maxDays: string; // empty = the server default (90)
 }
 
 export const DEFAULT_FILTERS: OpportunityFilters = {
@@ -94,30 +81,24 @@ export const DEFAULT_FILTERS: OpportunityFilters = {
   fuel: "",
   region: "",
   seller: "",
-  minScore: "",
-  showSuspect: true,
+  minDrops: "",
   costs: "500",
   minMargin: "",
+  showSuspect: true,
+  minScore: "",
   days: "",
   crossedBelowFair: false,
-  minDays: "45",
-  maxDays: "",
-  minDrops: "1",
-  maxOverpricingPct: "35",
-  aboveFairOnly: true,
-  minSignal: "none",
+  dealers: false,
   minComparables: "3",
+  maxDays: "",
 };
 
-// Quick choices of the list: everything, just published (what the old "Νέες" tab showed), just fell below the fair price.
-export const ALL_PRESETS: Record<"everything" | "fresh" | "crossed", Partial<OpportunityFilters>> = {
-  everything: { days: "", crossedBelowFair: false, minMargin: "", showSuspect: true },
-  fresh: { days: "2", crossedBelowFair: false, minMargin: "300", showSuspect: false },
-  crossed: { days: "7", crossedBelowFair: true, minMargin: "", showSuspect: false },
-};
-
-// The two ways to look at negotiation: sellers who waited and are still too dear, or simply everyone who has dropped the price.
-export const NEGOTIATION_PRESETS: Record<"ripe" | "dropped", Partial<OpportunityFilters>> = {
-  ripe: { minDays: "45", maxDays: "", minDrops: "1", maxOverpricingPct: "35", aboveFairOnly: true, minSignal: "none" },
-  dropped: { minDays: "0", maxDays: "", minDrops: "1", maxOverpricingPct: "200", aboveFairOnly: false, minSignal: "low" },
+// Quick choices: each one sets the same keys, so choosing one undoes the previous.
+const NONE: Partial<OpportunityFilters> = { days: "", crossedBelowFair: false, minMargin: "", showSuspect: true, minDrops: "", dealers: false };
+export const PRESETS: Record<"everything" | "fresh" | "crossed" | "dropped" | "dealers", Partial<OpportunityFilters>> = {
+  everything: NONE,
+  fresh: { ...NONE, days: "2", minMargin: "300", showSuspect: false },
+  crossed: { ...NONE, days: "7", crossedBelowFair: true, showSuspect: false },
+  dropped: { ...NONE, minDrops: "1" },
+  dealers: { ...NONE, dealers: true },
 };

@@ -66,7 +66,7 @@ export default function App() {
             {/* addresses of the previous versions, so bookmarks keep working */}
             <Route path="/vfmdashboard" element={<Navigate to="/opportunities?view=all" replace />} />
             <Route path="/negotiation" element={<Navigate to="/opportunities?view=negotiation" replace />} />
-            <Route path="/competition" element={<Navigate to="/opportunities?view=flip&by=model" replace />} />
+            <Route path="/competition" element={<Navigate to="/opportunities?view=flip" replace />} />
             <Route path="/fair-market-price" element={<Navigate to="/valuation" replace />} />
             <Route path="*" element={<Navigate to="/opportunities" replace />} />
           </Route>

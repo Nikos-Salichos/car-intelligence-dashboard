@@ -4,7 +4,7 @@ import { authApi } from "../../api/auth";
 import { session } from "../../api/session";
 
 const TABS = [
-  { to: "/opportunities", label: "🎯 Ευκαιρίες" },
+  { to: "/opportunities", label: "🚗 Αγγελίες" },
   { to: "/valuation", label: "📊 Αποτίμηση" },
 ];
 
