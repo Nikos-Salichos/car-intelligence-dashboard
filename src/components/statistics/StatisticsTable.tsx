@@ -17,13 +17,13 @@ const numbers: Col[] = [
   num("active", "Ενεργές", (r) => r.active),
   num("gonePct", "Ποσοστό που έφυγε", (r) => pct(r.gonePct)),
   num("medianDays", "Ημέρες ως την έξοδο", (r) => (r.medianDays === null ? "—" : days(r.medianDays)), "Διάμεσος από τη δημοσίευση ως την τελευταία φορά που τη είδαμε. Θέλει τουλάχιστον 5 αγγελίες που έφυγαν."),
-  num("medianPrice", "Διάμεση τιμή", (r) => eur(r.medianPrice)),
 ];
 
 const COLUMNS: Record<"model" | "seller", Col[]> = {
   model: [
     { key: "name", header: "Μοντέλο", card: "title", render: (r) => <span className="font-bold text-gray-100">{r.brand} {r.model}</span> },
     ...numbers,
+    num("medianPrice", "Διάμεση τιμή", (r) => eur(r.medianPrice)),
     { key: "actions", header: "", render: (r) => <LinkButton to={`/opportunities?brand=${encodeURIComponent(r.brand)}&model=${encodeURIComponent(r.model)}`}>Αγγελίες</LinkButton> },
   ],
   seller: [
@@ -38,13 +38,17 @@ const COLUMNS: Record<"model" | "seller", Col[]> = {
         </div>
       ),
     },
-    ...numbers,
+    ...numbers.filter((c) => c.key !== "gonePct"),
+    { key: "actions", header: "", render: (r) => <LinkButton to={`/sellers/${encodeURIComponent(r.sellerId)}`} newTab>Αγγελίες</LinkButton> },
   ],
 };
 
 /** The rows arrive complete, so sorting happens here. Rows without a value go last either way. */
 export const StatisticsTable: React.FC<{ by: "model" | "seller"; rows: StatisticsRowDto[] }> = ({ by, rows }) => {
   const [sort, setSort] = useState<Sort>({ key: "gone", dir: "desc" });
+  // until something has left, the columns about leaving would only show zeros and dashes
+  const anyGone = rows.some((r) => r.gone > 0);
+  const columns = anyGone ? COLUMNS[by] : COLUMNS[by].filter((c) => !["gone", "gonePct", "medianDays"].includes(c.key));
   const key = sort.key as NumberKey;
   const sorted = [...rows].sort((a, b) => {
     const x = a[key];
@@ -55,8 +59,9 @@ export const StatisticsTable: React.FC<{ by: "model" | "seller"; rows: Statistic
 
   return (
     <>
+      {!anyGone && <p className="text-xs text-gray-400">Δεν έχει φύγει ακόμα καμία από αυτές τις αγγελίες. Οι σχετικές στήλες θα εμφανιστούν μετά τα επόμενα τρεξίματα του scraper.</p>}
       <DataTable
-        columns={COLUMNS[by]}
+        columns={columns}
         rows={sorted.slice(0, SHOWN)}
         rowKey={(r) => r.sellerId || `${r.brand}|${r.model}`}
         sort={sort}

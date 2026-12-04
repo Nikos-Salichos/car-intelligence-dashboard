@@ -1,7 +1,7 @@
 import { apiClient } from "./client";
 import { CarDto, FairMarketPriceDto, FairMarketPriceOptions, NegotiationBriefDto } from "../types";
 import { OpportunityPageDto } from "../types/opportunities";
-import { StatisticsRowDto } from "../types/statistics";
+import { SellerListingsDto, StatisticsRowDto } from "../types/statistics";
 
 export interface Choice {
   value: string;
@@ -44,6 +44,7 @@ export type Query = Record<string, string | number | boolean>;
 export const reportsApi = {
   opportunities: async (params: Query): Promise<OpportunityPageDto> => (await apiClient.get("/Reports/opportunities", { params })).data,
   statistics: async (params: Query): Promise<StatisticsRowDto[]> => (await apiClient.get("/Reports/statistics", { params })).data,
+  sellerListings: async (sellerId: string): Promise<SellerListingsDto> => (await apiClient.get("/Reports/statistics/seller-listings", { params: { sellerId } })).data,
   filters: async (): Promise<FilterChoices> => (await apiClient.get("/Reports/opportunities/filters")).data,
   // the first call analyses the photos, which can take up to a minute
   listingPhotos: async (listingId: string): Promise<PhotoReportDto> =>

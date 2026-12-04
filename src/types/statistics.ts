@@ -15,3 +15,23 @@ export interface StatisticsRowDto {
 
 export const EMPTY_STATISTICS_FILTERS = { brand: "", fuel: "", region: "", sellerType: "", minYear: "", maxPrice: "", days: "" };
 export type StatisticsFiltersValue = typeof EMPTY_STATISTICS_FILTERS;
+
+export interface SellerListingDto {
+  listingId: string;
+  brand: string;
+  model: string;
+  price: number;
+  mileage: number;
+  fuelType: string;
+  isActive: boolean;
+  days: number; // published -> today, for a gone one -> last seen
+  lastSeenAt: string;
+  listingUrl: string;
+}
+
+export interface SellerListingsDto {
+  sellerId: string;
+  sellerName: string | null; // dealers only
+  sellerType: string;
+  listings: SellerListingDto[]; // active first
+}
