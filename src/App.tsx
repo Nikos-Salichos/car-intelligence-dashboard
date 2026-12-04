@@ -9,6 +9,7 @@ import { Loading } from "./components/ui/Feedback";
 
 // Each screen is its own file that loads when first visited: the first page stays small.
 const OpportunitiesPage = lazy(() => import("./pages/OpportunitiesPage"));
+const StatisticsPage = lazy(() => import("./pages/StatisticsPage"));
 const ValuationPage = lazy(() => import("./pages/ValuationPage"));
 const ListingBriefPage = lazy(() => import("./pages/ListingBriefPage"));
 const SettingsPage = lazy(() => import("./pages/SettingsPage"));
@@ -60,6 +61,7 @@ export default function App() {
         {signedIn ? (
           <Route element={<AppShell />}>
             <Route path="/opportunities" element={<OpportunitiesPage />} />
+            <Route path="/statistics" element={<StatisticsPage />} />
             <Route path="/valuation" element={<ValuationPage />} />
             <Route path="/brief/:listingId" element={<ListingBriefPage />} />
             <Route path="/settings" element={<SettingsPage />} />

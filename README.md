@@ -4,11 +4,12 @@ React + TypeScript + Vite + Tailwind. Greek UI for used-car dealers and buyers. 
 
 ## Screens
 
-Two sections in the header, plus the account menu (settings, sign out):
+Three sections in the header, plus the account menu (settings, sign out):
 
 | Route | What it shows |
 |---|---|
 | `/opportunities` | **Αγγελίες**: one list of every scored listing with fair price, discount, net margin (conservative resale - price - *your* costs; best first, suspiciously cheap ones flagged and last), price drops, km and age; every column header sorts. Quick choices apply at once: *Όλες*, *Φρέσκες (2 ημέρες)*, *Έπεσαν κάτω από τη δίκαιη*, *Με μείωση τιμής*, *Ιδιώτες κάτω από εμπόρους* (private sellers asking less than dealers for similar cars; adds the dealer resale and ROI columns). Rare filters are under *Περισσότερα φίλτρα*. The offer to make lives only in the brief. |
+| `/statistics` | **Στατιστικά**: per model or per seller, how many listings left car.gr, how many are active, share gone, median days until gone and median asking price; filters for brand, fuel, area, seller type, year, price and period; click a column to sort (top 100 shown). A model row links to its listings (`/opportunities?brand=&model=`). "Left" is not "sold". Sellers appear once the scraper has stored them. |
 | `/brief/:listingId` | **Φάκελος** of one listing: fair price and range, price history chart, what to offer, how fast similar listings left (a line under the numbers: this listing's age vs the median of similar ones that disappeared, shown only when ≥10 are known; "left" is not "sold"), risk flags, how reliable the estimate is, **what the photos show** (AI findings with a thumbnail of the photo, severity, what to ask; the first visit analyses them, up to a minute), comparables. Opened from any row. |
 | `/valuation` | **Αποτίμηση**: what a car is worth (model + year, mileage, optional fuel and engine size). |
 | `/settings` | Password and two-factor authentication (MFA). |

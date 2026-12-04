@@ -5,6 +5,7 @@ import { session } from "../../api/session";
 
 const TABS = [
   { to: "/opportunities", label: "🚗 Αγγελίες" },
+  { to: "/statistics", label: "📈 Στατιστικά" },
   { to: "/valuation", label: "📊 Αποτίμηση" },
 ];
 
