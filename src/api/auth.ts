@@ -23,7 +23,7 @@ export const authApi = {
   logout: async (): Promise<void> => {
     const email = session.email();
     try {
-      if (email) await apiClient.post("/Auth/revoke", { email });
+      if (email) await apiClient.post("/Auth/revoke");
     } catch {
       // the server could not be reached: still log out locally
     } finally {

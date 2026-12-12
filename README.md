@@ -57,5 +57,5 @@ The API address defaults to the deployed one; override with `VITE_API_BASE_URL`.
 * **All user-visible text is Greek.** Never show `err.message` (axios messages are English) or a raw API code: map codes to
   Greek in `components/brief/briefTexts.ts` / `utils/labels.ts`, with a Greek fallback for unknown codes. Numbers go through `utils/format.ts`.
 * Navigation uses real links (`NavLink`/`Link`), so keyboard and middle-click work.
-* The session (token, refresh token, email) is saved by `session.save` at login; a 401 triggers one shared refresh, and a failed refresh clears the session (the app shows the login screen).
+* The session (token, refresh token, email) is saved by `session.save` at login; a 401 (except from login, MFA and refresh themselves) triggers one shared refresh, and a failed refresh clears the session (the app shows the login screen).
 * Always update this README when behaviour changes.

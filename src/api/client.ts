@@ -29,12 +29,14 @@ const refreshToken = (): Promise<string> =>
 
 type Retryable = InternalAxiosRequestConfig & { _retried?: boolean };
 
+// A 401 from these means "wrong credentials", not "old token": refreshing would not help.
+const NO_REFRESH = ["/Auth/login", "/Auth/verify-mfa", "/Auth/refresh"];
+
 apiClient.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
     const original = error.config as Retryable | undefined;
-    const isAuthCall = original?.url?.startsWith("/Auth/");
-    if (error.response?.status === 401 && original && !original._retried && !isAuthCall) {
+    if (error.response?.status === 401 && original && !original._retried && !NO_REFRESH.includes(original.url ?? "")) {
       original._retried = true;
       try {
         original.headers.Authorization = `Bearer ${await refreshToken()}`;

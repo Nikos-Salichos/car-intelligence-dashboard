@@ -52,7 +52,7 @@ export const SettingsPage: React.FC = () => {
       setCurrent("");
       setNext("");
       setConfirm("");
-      return { tone: "success", text: "Ο κωδικός ενημερώθηκε!" };
+      return { tone: "success", text: "Ο κωδικός ενημερώθηκε! Θα χρειαστεί να συνδεθείτε ξανά μέσα σε μία ώρα." };
     }, "Η αλλαγή κωδικού απέτυχε. Ελέγξτε τον τρέχοντα κωδικό.");
   };
 
